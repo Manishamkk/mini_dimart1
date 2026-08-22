@@ -1,0 +1,19 @@
+# React
+frontend/node_modules/
+frontend/dist/
+
+# Spring Boot
+backend/target/
+
+# Eclipse / STS
+backend/.classpath
+backend/.project
+backend/.settings/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
