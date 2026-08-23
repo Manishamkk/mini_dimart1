@@ -4,6 +4,7 @@ frontend/dist/
 
 # Spring Boot
 backend/target/
+backend/.m2/
 
 # Eclipse / STS
 backend/.classpath
