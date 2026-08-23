@@ -272,6 +272,11 @@ export function App() {
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
   const cartSubtotal = useMemo(() => cart.reduce((sum, item) => sum + item.price * item.quantity, 0), [cart]);
 
+  const selectCategory = (categoryName) => {
+    setQuery('');
+    setSelectedCat(categoryName);
+  };
+
   // Cancel order customer action
   const handleCancelOrder = async (orderId) => {
     if (!window.confirm('Are you sure you want to cancel this order? Stock will be immediately restored.')) return;
@@ -432,7 +437,7 @@ export function App() {
               <div className="chips-row">
                 <button
                   className={`chip-btn ${selectedCat === '' ? 'active' : ''}`}
-                  onClick={() => setSelectedCat('')}
+                  onClick={() => selectCategory('')}
                 >
                   All Items
                 </button>
@@ -440,7 +445,7 @@ export function App() {
                   <button
                     key={c.id}
                     className={`chip-btn ${selectedCat === c.name ? 'active' : ''}`}
-                    onClick={() => setSelectedCat(c.name)}
+                    onClick={() => selectCategory(c.name)}
                   >
                     <span>{c.icon || '🏷️'}</span> {c.name}
                   </button>
@@ -1346,27 +1351,35 @@ function StaffDashboardView({
               </tr>
             </thead>
             <tbody>
-              {deliveryOrders.map(o => (
-                <tr key={o.id}>
-                  <td><b>#MD-{String(o.id).padStart(4, '0')}</b></td>
-                  <td>{o.customer?.name}</td>
-                  <td style={{ maxWidth: '280px' }}>{o.address}</td>
-                  <td>{o.phone || o.customer?.phone || 'N/A'}</td>
-                  <td><span className={`status-badge ${o.status}`}>{o.status}</span></td>
-                  <td>
-                    {o.status === 'PREPARING' && (
-                      <button className="btn-primary" style={{ fontSize: '12px', padding: '6px 12px' }} onClick={() => updateOrderStatus(o.id, 'OUT_FOR_DELIVERY')}>
-                        Dispatch
-                      </button>
-                    )}
-                    {o.status === 'OUT_FOR_DELIVERY' && (
-                      <button className="btn-primary" style={{ fontSize: '12px', padding: '6px 12px' }} onClick={() => updateOrderStatus(o.id, 'DELIVERED')}>
-                        Delivered
-                      </button>
-                    )}
+              {deliveryOrders.length > 0 ? (
+                deliveryOrders.map(o => (
+                  <tr key={o.id}>
+                    <td><b>#MD-{String(o.id).padStart(4, '0')}</b></td>
+                    <td>{o.customer?.name}</td>
+                    <td style={{ maxWidth: '280px' }}>{o.address}</td>
+                    <td>{o.phone || o.customer?.phone || 'N/A'}</td>
+                    <td><span className={`status-badge ${o.status}`}>{o.status}</span></td>
+                    <td>
+                      {o.status === 'PREPARING' && (
+                        <button className="btn-primary" style={{ fontSize: '12px', padding: '6px 12px' }} onClick={() => updateOrderStatus(o.id, 'OUT_FOR_DELIVERY')}>
+                          Dispatch
+                        </button>
+                      )}
+                      {o.status === 'OUT_FOR_DELIVERY' && (
+                        <button className="btn-primary" style={{ fontSize: '12px', padding: '6px 12px' }} onClick={() => updateOrderStatus(o.id, 'DELIVERED')}>
+                          Delivered
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: 'center', padding: '28px', color: 'var(--muted)', fontWeight: 700 }}>
+                    No home delivery orders yet. Place an order with Home Delivery selected to see it here.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>

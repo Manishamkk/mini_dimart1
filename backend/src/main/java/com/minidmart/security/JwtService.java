@@ -12,7 +12,7 @@ import java.util.*;
 public class JwtService {
 	private final SecretKey key;
 
-	public JwtService(@Value("${app.jwt-secret}") String secret) {
+	public JwtService(@Value("${JWT_SECRET:default-secret}") String secret) {
 		key = Keys.hmacShaKeyFor(Arrays.copyOf(secret.getBytes(StandardCharsets.UTF_8), 32));
 	}
 

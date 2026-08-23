@@ -25,29 +25,30 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	SecurityFilterChain chain(HttpSecurity http, JwtFilter filter) throws Exception {
-		return http.csrf(c -> c.disable())
-				.cors(c -> c.configurationSource(r -> {
-					var x = new CorsConfiguration();
-					List<String> origins = Arrays.stream(allowedOrigins.split(","))
-							.map(String::trim)
-							.filter(s -> !s.isEmpty())
-							.toList();
-					x.setAllowedOrigins(origins.isEmpty() ? List.of("http://localhost:5173") : origins);
-					x.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-					x.setAllowedHeaders(List.of("*"));
-					x.setAllowCredentials(true);
-					return x;
-				}))
-				.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.authorizeHttpRequests(a -> a
-						.requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
-						.requestMatchers(HttpMethod.GET, "/api/products", "/api/products/categories", "/api/products/{id:[0-9]+}").permitAll()
-						.requestMatchers("/api/admin/**").hasRole("ADMIN")
-						.requestMatchers("/api/staff/**").hasAnyRole("STAFF", "ADMIN")
-						.anyRequest().authenticated()
-				)
-				.addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class)
-				.build();
+	SecurityFilterChain filterChain(HttpSecurity http, JwtFilter filter) throws Exception {
+		return http
+			.csrf(csrf -> csrf.disable())
+			.cors(cors -> cors.configurationSource(request -> {
+				CorsConfiguration config = new CorsConfiguration();
+				List<String> origins = Arrays.stream(allowedOrigins.split(","))
+					.map(String::trim)
+					.filter(origin -> !origin.isBlank())
+					.toList();
+				config.setAllowedOrigins(origins.isEmpty() ? List.of("http://localhost:5173") : origins);
+				config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+				config.setAllowedHeaders(List.of("*"));
+				config.setAllowCredentials(true);
+				return config;
+			}))
+			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.authorizeHttpRequests(auth -> auth
+				.requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/products", "/api/products/categories", "/api/products/{id:[0-9]+}").permitAll()
+				.requestMatchers("/api/admin/**").hasRole("ADMIN")
+				.requestMatchers("/api/staff/**").hasAnyRole("STAFF", "ADMIN")
+				.anyRequest().authenticated()
+			)
+			.addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class)
+			.build();
 	}
 }
